@@ -118,6 +118,12 @@ exports.snapCurrentWindowToLeft = async () => {
 
 exports.locateIntersectionOfChromeAndVSCode = async () => {
     try {
+        // Make Chrome the active window before locating the intersection; VSCode can slightly
+        // overlap Chrome and prevent the exact intersection from being found
+        const { width, height } = (await screen.getPrimaryDisplay()).region;
+        await mouse.move(straightTo({ x: Math.floor(width / 8), y: Math.floor(height / 32) }));
+        await mouse.leftClick();
+        await sleep(1000);
         const location = await screen.waitFor(imageResource('chrome-vscode-intersection.png'), 120_000, 2000);
         await mouse.move(straightTo(centerOf(location)));
         await mouse.move(right(3));
